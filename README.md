@@ -293,8 +293,10 @@ Needs the `deal-flow` permission set. Your key decides which feed you read.
 }
 ```
 
-- The feed is rebuilt **once a day**, around 07:00 UTC; `asOf` is when the
-  feed you received was built. One pull a day is enough.
+- The feed is rebuilt **once a day**, shortly after 08:00 UTC (07:00 UTC from
+  late March to late October); `asOf` is when the feed you received was
+  built. One pull a day is enough: a pull after 08:15 UTC gets the day's
+  build all year round.
 - Rows are ordered newest first: `created` descending, then `id` ascending as
   an integer.
 - **`id` is a string.** It is a signed 64-bit integer: it can be negative and
@@ -338,6 +340,7 @@ Every error is the same envelope:
 | `FORBIDDEN` | 403 | Your account can't perform this (suspended, not accredited, …), or your key's permission sets don't cover the route |
 | `INVESTOR_SETUP_INCOMPLETE` | 403 | Your partner account's custody registration isn't complete — contact LBX |
 | `NOT_FOUND` | 404 | Unknown slug/id, or the resource isn't yours |
+| `COMPANY_NOT_FOUND` | 404 | No listed company has this `platformId` (the `by-id` routes): the id is unknown, or the company is archived |
 | `UPSTREAM_ERROR` | 502 | A dependency failed; safe to retry with the same `Idempotency-Key` |
 | `UPSTREAM_ERROR` | 503 | Temporarily unavailable (the deal-flow feed); retry later |
 

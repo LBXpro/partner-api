@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 — deal-flow rebuild time; `COMPANY_NOT_FOUND` in the errors table (docs)
+
+- The README said the deal-flow feed is rebuilt around 07:00 UTC. That holds
+  from late March to late October; the rest of the year it is rebuilt shortly
+  after 08:00 UTC. A pull after 08:15 UTC gets the day's build all year round,
+  and `asOf` always says when the feed you received was built.
+- The README's errors table now lists `COMPANY_NOT_FOUND`, the 404 of the
+  `by-id` routes (v1.9).
+- No field or endpoint changes.
+
 ## v1.9 — 2026-12-05 — companies by their permanent id (additive)
 
 - Four new routes, with the same bodies as the routes by slug:
