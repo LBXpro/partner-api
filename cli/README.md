@@ -64,10 +64,11 @@ lbx ping --timeout 5     # per-request budget in seconds (default 30, 0 disables
 | `lbx ping` | Check the base URL and key |
 | `lbx whoami` | Which partner, environment and custody environment (test/live) this key reaches |
 | `lbx companies list` | Browse the catalog — see filters below |
-| `lbx companies get <slug>` | Company detail |
+| `lbx companies get <slug>` | Company detail (shows the company's permanent `id`) |
 | `lbx companies charts <slug>` | 24-month pricing series, plus that window's funding rounds |
 | `lbx companies funding <slug>` | All funding rounds |
 | `lbx companies prices <slug> [--from d] [--to d] [--limit n]` | Daily institutional, retail, spread (%), and calculation type, oldest first |
+| `lbx companies get\|charts\|funding\|prices --id <platformId>` | The same four by the company's permanent id instead of a slug. A slug changes when a company is renamed; the id never does |
 | `lbx prices [--date d]` | Every priced company on one day — same fields (default: the latest day with prices) |
 | `lbx indexes list` | Indexes with level and performance |
 | `lbx indexes history <id> [--months n]` | Index level over time (`lbx25`, or an id) |
@@ -111,6 +112,11 @@ lbx prices                                     # every priced company, latest da
 lbx prices --date 2026-09-04                   # a specific day (UTC)
 lbx companies prices anthropic --from 2026-09-01 --limit 30
 lbx companies prices anthropic --csv > anthropic-prices.csv
+
+# By the permanent id: read it once, keep it, ask by it
+ID=$(lbx companies get anthropic --json | jq .company.platformId)
+lbx companies funding --id "$ID"
+lbx companies prices --id "$ID" --limit 30
 ```
 
 Days are UTC calendar dates (`YYYY-MM-DD`) and are checked locally before any

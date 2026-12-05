@@ -41,6 +41,19 @@ if [ "$CORE" = 200 ]; then
   check "company charts"             200 "$(get "/v1/partner/companies/$SLUG/charts")" "points=$(jq '.pricingHistory|length' "$TMP/body" 2>/dev/null)"
   check "company funding"            200 "$(get "/v1/partner/companies/$SLUG/funding")" "rounds=$(jq '.rounds|length' "$TMP/body" 2>/dev/null)"
   check "unknown company → 404"      404 "$(get '/v1/partner/companies/no-such-company-xyz')"
+  # The same company by its permanent id: same slug back, on all four routes.
+  get "/v1/partner/companies/$SLUG" >/dev/null; CID=$(jq -r '.company.platformId // empty' "$TMP/body" 2>/dev/null)
+  if [ -n "$CID" ]; then
+    check "company by id ($CID)"       200 "$(get "/v1/partner/companies/by-id/$CID")"
+    check "  … is the same company"    "$SLUG" "$(jq -r '.company.slug' "$TMP/body" 2>/dev/null)"
+    check "charts by id"               200 "$(get "/v1/partner/companies/by-id/$CID/charts")" "platformId=$(jq -r .platformId "$TMP/body" 2>/dev/null)"
+    check "funding by id"              200 "$(get "/v1/partner/companies/by-id/$CID/funding")" "platformId=$(jq -r .platformId "$TMP/body" 2>/dev/null)"
+    check "daily prices by id"         200 "$(get "/v1/partner/companies/by-id/$CID/daily-prices?limit=1")"
+  else
+    check "company detail carries platformId" yes no
+  fi
+  check "unknown company id → 404"   404 "$(get '/v1/partner/companies/by-id/999999999')" "code=$(jq -r .code "$TMP/body" 2>/dev/null)"
+  check "bad company id → 400"       400 "$(get '/v1/partner/companies/by-id/abc')"
   check "daily prices (bulk, latest)" 200 "$(get '/v1/partner/daily-prices')" "date=$(jq -r .date "$TMP/body" 2>/dev/null) n=$(jq '.items|length' "$TMP/body" 2>/dev/null)"
   PSLUG=$(jq -r '.items[0].slug // empty' "$TMP/body" 2>/dev/null)
   [ -n "$PSLUG" ] && check "daily prices ($PSLUG)"   200 "$(get "/v1/partner/companies/$PSLUG/daily-prices")" "points=$(jq '.points|length' "$TMP/body" 2>/dev/null)"

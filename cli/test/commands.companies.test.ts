@@ -396,3 +396,69 @@ describe("companies prices", () => {
     expect(stdout).toContain("2026-09-04,263,330");
   });
 });
+
+describe("a company by its permanent id (--id)", () => {
+  const detail = { company: { slug: "anthropic", platformId: 4242, name: "Anthropic" } };
+
+  test("get asks the by-id path and shows the id", async () => {
+    const run = await runCli(["companies", "get", "--id", "4242"], { body: detail });
+    const stdout = expectOk(run);
+    expect(run.stub.only().path).toBe("/v1/partner/companies/by-id/4242");
+    expect(stdout).toContain("Anthropic  (anthropic)");
+    expect(stdout).toContain("id           4242");
+  });
+
+  test("charts, funding and prices ask under the by-id path", async () => {
+    const charts = await runCli(["companies", "charts", "--id", "4242"], {
+      body: { pricingHistory: [], fundingRounds: [] },
+    });
+    expectOk(charts);
+    expect(charts.stub.only().path).toBe("/v1/partner/companies/by-id/4242/charts");
+
+    const funding = await runCli(["companies", "funding", "--id", "4242"], { body: { rounds: [] } });
+    expectOk(funding);
+    expect(funding.stub.only().path).toBe("/v1/partner/companies/by-id/4242/funding");
+
+    const prices = await runCli(
+      ["companies", "prices", "--id", "4242", "--from", "2026-09-01", "--limit", "5"],
+      { body: { company: "Anthropic", slug: "anthropic", points: [] } },
+    );
+    const stdout = expectOk(prices);
+    const request = prices.stub.only();
+    expect(request.path).toBe("/v1/partner/companies/by-id/4242/daily-prices");
+    expect(request.query).toEqual({ from: ["2026-09-01"], limit: ["5"] });
+    expect(stdout).toContain("Anthropic — daily prices");
+  });
+
+  test("a slug and --id together is a usage error, and nothing is called", async () => {
+    const run = await runCli(["companies", "get", "anthropic", "--id", "4242"]);
+    expect(run.exitCode).toBe(64);
+    expect(run.stderr).toContain("Give a <slug> or --id, not both");
+    expect(run.requests).toHaveLength(0);
+  });
+
+  test("--id must be a positive whole number", async () => {
+    for (const bad of ["0", "-3", "1.5", "abc"]) {
+      const run = await runCli(["companies", "funding", "--id", bad]);
+      expect(run.exitCode).toBe(64);
+      expect(run.requests).toHaveLength(0);
+    }
+  });
+
+  test("an id no listed company has passes the API's own code through", async () => {
+    const run = await runCli(["companies", "get", "--id", "999999"], {
+      status: 404,
+      body: { error: "Company with platformId 999999 not found", code: "COMPANY_NOT_FOUND" },
+    });
+    expect(run.exitCode).toBe(1);
+    expect(run.stderr).toContain("COMPANY_NOT_FOUND (HTTP 404)");
+  });
+
+  test("help lists the option on each single-company command", async () => {
+    for (const command of ["get", "charts", "funding", "prices"]) {
+      const run = await runCli(["companies", command, "--help"]);
+      expect(run.stdout + run.stderr).toContain("--id <platformId>");
+    }
+  });
+});
+

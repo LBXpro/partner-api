@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.9 — 2026-12-05 — companies by their permanent id (additive)
+
+- Four new routes, with the same bodies as the routes by slug:
+  `GET /v1/partner/companies/by-id/{platformId}`, and `/charts`, `/funding`
+  and `/daily-prices` under it. Same `core` permission set.
+- `platformId` (new, always present; `null` only for a company that has no
+  id) on the charts, funding and daily-price responses and on each item of
+  `GET /v1/partner/daily-prices`. The company detail and the catalog had it.
+- Why: a `slug` follows the company's name and changes when the company is
+  renamed. The former slug still resolves, but only until another company
+  takes that name. `platformId` never changes: store it, and ask by it.
+- An id no listed company has (unknown, or archived) answers 404 with
+  `code: "COMPANY_NOT_FOUND"`. An id that is not a positive whole number
+  answers 400.
+- Nothing is removed or renamed; the routes by slug work as before.
+- `ActivityHistoryPoint.quarter` and the opportunity's `activityHistory`,
+  deprecated in v1.8, are still served in this version.
+- CLI 0.5.0: `lbx companies get|charts|funding|prices --id <platformId>`
+  instead of a `<slug>`; `companies get` shows the id.
+
 ## v1.8 — 2026-11-27 — investors on funding rounds; activity history by month only (`quarter` deprecated)
 
 ### Funding rounds (additive)

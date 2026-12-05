@@ -607,6 +607,296 @@
         }
       }
     },
+    "/v1/partner/companies/by-id/{platformId}": {
+      "get": {
+        "operationId": "partnerGetCompanyById",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "summary": "Company detail, by the company id",
+        "description": "The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: \"COMPANY_NOT_FOUND\"`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "example": 195,
+              "description": "The company's permanent id (`platformId`)."
+            },
+            "required": true,
+            "description": "The company's permanent id (`platformId`).",
+            "name": "platformId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid partner key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/companies/by-id/{platformId}/charts": {
+      "get": {
+        "operationId": "partnerGetCompanyChartsById",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "summary": "Pricing history (24 months) + funding rounds, by the company id",
+        "description": "The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: \"COMPANY_NOT_FOUND\"`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "example": 195,
+              "description": "The company's permanent id (`platformId`)."
+            },
+            "required": true,
+            "description": "The company's permanent id (`platformId`).",
+            "name": "platformId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chart series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyChartsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid partner key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/companies/by-id/{platformId}/funding": {
+      "get": {
+        "operationId": "partnerGetCompanyFundingById",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "summary": "All funding rounds for a company, by the company id",
+        "description": "The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: \"COMPANY_NOT_FOUND\"`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "example": 195,
+              "description": "The company's permanent id (`platformId`)."
+            },
+            "required": true,
+            "description": "The company's permanent id (`platformId`).",
+            "name": "platformId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Funding rounds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFundingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid partner key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/companies/by-id/{platformId}/daily-prices": {
+      "get": {
+        "operationId": "partnerGetCompanyDailyPricesById",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "summary": "Daily prices for a company, by the company id",
+        "description": "The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: \"COMPANY_NOT_FOUND\"`. Query as for the route by slug: `from`/`to` (inclusive, UTC days) and `limit`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "example": 195,
+              "description": "The company's permanent id (`platformId`)."
+            },
+            "required": true,
+            "description": "The company's permanent id (`platformId`).",
+            "name": "platformId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2026-09-01",
+              "description": "Inclusive start day (UTC, YYYY-MM-DD)"
+            },
+            "required": false,
+            "description": "Inclusive start day (UTC, YYYY-MM-DD)",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2026-09-30",
+              "description": "Inclusive end day (UTC, YYYY-MM-DD)"
+            },
+            "required": false,
+            "description": "Inclusive end day (UTC, YYYY-MM-DD)",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000,
+              "description": "Most recent N days within the range (1-2000). Default 365."
+            },
+            "required": false,
+            "description": "Most recent N days within the range (1-2000). Default 365.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily price series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDailyPricesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid partner key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/partner/daily-prices": {
       "get": {
         "operationId": "partnerListDailyPrices",
@@ -1847,6 +2137,13 @@
           "slug": {
             "type": "string"
           },
+          "platformId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The company's permanent id. A `slug` follows the name and changes on a rename; the id never does."
+          },
           "pricingHistory": {
             "type": "array",
             "items": {
@@ -1862,6 +2159,7 @@
         },
         "required": [
           "slug",
+          "platformId",
           "pricingHistory",
           "fundingRounds"
         ]
@@ -1886,6 +2184,13 @@
           "slug": {
             "type": "string"
           },
+          "platformId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The company's permanent id. A `slug` follows the name and changes on a rename; the id never does."
+          },
           "points": {
             "type": "array",
             "items": {
@@ -1897,6 +2202,7 @@
         "required": [
           "company",
           "slug",
+          "platformId",
           "points"
         ]
       },
@@ -1905,6 +2211,12 @@
         "properties": {
           "slug": {
             "type": "string"
+          },
+          "platformId": {
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "name": {
             "type": "string"
@@ -2032,6 +2344,7 @@
         },
         "required": [
           "slug",
+          "platformId",
           "name",
           "industry",
           "vertical",
@@ -2077,6 +2390,13 @@
           "slug": {
             "type": "string"
           },
+          "platformId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The company's permanent id. A `slug` follows the name and changes on a rename; the id never does."
+          },
           "rounds": {
             "type": "array",
             "items": {
@@ -2087,6 +2407,7 @@
         "required": [
           "company",
           "slug",
+          "platformId",
           "rounds"
         ]
       },
@@ -2231,6 +2552,13 @@
           "slug": {
             "type": "string"
           },
+          "platformId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The company's permanent id. A `slug` follows the name and changes on a rename; the id never does."
+          },
           "company": {
             "type": "string"
           },
@@ -2269,6 +2597,7 @@
         },
         "required": [
           "slug",
+          "platformId",
           "company",
           "institutionalPrice",
           "retailPrice",

@@ -24,6 +24,14 @@ curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/anthropic" | jq .company.nam
 curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/anthropic/charts" | jq '.pricingHistory | last'
 curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/anthropic/funding" | jq '.rounds | length'
 
+# The same by the company's permanent id. A slug changes when a company is
+# renamed; platformId never does, so store the id and ask by it.
+ID=$(curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/anthropic" | jq .company.platformId)
+curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/by-id/$ID" | jq '.company | {platformId, slug, name}'
+curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/by-id/$ID/charts" | jq '.pricingHistory | last'
+curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/by-id/$ID/funding" | jq '.rounds | length'
+curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/by-id/$ID/daily-prices?limit=5" | jq '.points | last'
+
 # Daily prices — one company's series, then everything priced on the latest day
 curl -s "${auth[@]}" "$LBX_API/v1/partner/companies/anthropic/daily-prices?from=2026-09-01" | jq '.points | last'
 curl -s "${auth[@]}" "$LBX_API/v1/partner/daily-prices" | jq '{date, n: (.items|length), first: .items[0]}'

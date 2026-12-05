@@ -112,6 +112,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/partner/companies/by-id/{platformId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Company detail, by the company id
+         * @description The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: "COMPANY_NOT_FOUND"`.
+         */
+        get: operations["partnerGetCompanyById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/partner/companies/by-id/{platformId}/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pricing history (24 months) + funding rounds, by the company id
+         * @description The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: "COMPANY_NOT_FOUND"`.
+         */
+        get: operations["partnerGetCompanyChartsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/partner/companies/by-id/{platformId}/funding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All funding rounds for a company, by the company id
+         * @description The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: "COMPANY_NOT_FOUND"`.
+         */
+        get: operations["partnerGetCompanyFundingById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/partner/companies/by-id/{platformId}/daily-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily prices for a company, by the company id
+         * @description The same body as the route by slug, for the company with this permanent id (`platformId`). Prefer it for a company you have stored: a slug changes when the company is renamed, the id never does. When no listed company has the id (unknown, or archived), the 404 carries `code: "COMPANY_NOT_FOUND"`. Query as for the route by slug: `from`/`to` (inclusive, UTC days) and `limit`.
+         */
+        get: operations["partnerGetCompanyDailyPricesById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/partner/daily-prices": {
         parameters: {
             query?: never;
@@ -450,6 +530,8 @@ export interface components {
         };
         CompanyChartsResponse: {
             slug: string;
+            /** @description The company's permanent id. A `slug` follows the name and changes on a rename; the id never does. */
+            platformId: number | null;
             pricingHistory: components["schemas"]["ChartPricingPoint"][];
             fundingRounds: components["schemas"]["ChartFundingPoint"][];
         };
@@ -458,11 +540,14 @@ export interface components {
         CompanyDailyPricesResponse: {
             company: string;
             slug: string;
+            /** @description The company's permanent id. A `slug` follows the name and changes on a rename; the id never does. */
+            platformId: number | null;
             /** @description Ascending by date */
             points: components["schemas"]["DailyPricePoint"][];
         };
         CompanyDetail: {
             slug: string;
+            platformId: number | null;
             name: string;
             industry: string;
             industrySlug?: string;
@@ -495,6 +580,8 @@ export interface components {
         CompanyFundingResponse: {
             company: string;
             slug: string;
+            /** @description The company's permanent id. A `slug` follows the name and changes on a rename; the id never does. */
+            platformId: number | null;
             rounds: components["schemas"]["FundingRound"][];
         };
         CompanyListItem: {
@@ -525,6 +612,8 @@ export interface components {
         };
         DailyPriceListItem: {
             slug: string;
+            /** @description The company's permanent id. A `slug` follows the name and changes on a rename; the id never does. */
+            platformId: number | null;
             company: string;
             institutionalPrice: number | null;
             retailPrice: number | null;
@@ -1298,6 +1387,186 @@ export interface operations {
             header?: never;
             path: {
                 slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daily price series */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDailyPricesResponse"];
+                };
+            };
+            /** @description Bad query */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid partner key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    partnerGetCompanyById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The company's permanent id (`platformId`). */
+                platformId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Company */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDetailResponse"];
+                };
+            };
+            /** @description Missing or invalid partner key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    partnerGetCompanyChartsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The company's permanent id (`platformId`). */
+                platformId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chart series */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyChartsResponse"];
+                };
+            };
+            /** @description Missing or invalid partner key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    partnerGetCompanyFundingById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The company's permanent id (`platformId`). */
+                platformId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Funding rounds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFundingResponse"];
+                };
+            };
+            /** @description Missing or invalid partner key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    partnerGetCompanyDailyPricesById: {
+        parameters: {
+            query?: {
+                /** @description Inclusive start day (UTC, YYYY-MM-DD) */
+                from?: string;
+                /** @description Inclusive end day (UTC, YYYY-MM-DD) */
+                to?: string;
+                /** @description Most recent N days within the range (1-2000). Default 365. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The company's permanent id (`platformId`). */
+                platformId: number;
             };
             cookie?: never;
         };

@@ -87,14 +87,26 @@ orders settle for real.
 | `GET /v1/partner/companies/{slug}/charts` | 24-month pricing series (price, implied valuation, secondary premium) + funding rounds |
 | `GET /v1/partner/companies/{slug}/funding` | All funding rounds, each with `investors` (names as recorded by LBX; the lead is not marked; `[]` = no investor data) |
 | `GET /v1/partner/companies/{slug}/daily-prices` | Daily price series (`institutionalPrice`, `retailPrice`, `spreadPercent`, `calculationType`; one point per day, ascending). `from`/`to` are inclusive UTC days (`YYYY-MM-DD`); `limit` keeps the most recent N days (default 365, max 2000) |
+| `GET /v1/partner/companies/by-id/{platformId}` and `/charts`, `/funding`, `/daily-prices` under it | The same four by the company's permanent id, with the same bodies. Use them for a company you have stored. An id no listed company has answers 404 with `code: "COMPANY_NOT_FOUND"` |
 | `GET /v1/partner/daily-prices?date=` | Every priced company on one day — the bulk pull, same price fields per item. `date` defaults to the latest day that has prices, skipping a day still being loaded; the response echoes the `date` served |
 | `GET /v1/partner/indexes` | LBX indexes with current level and performance metrics |
 | `GET /v1/partner/indexes/{id}/history?months=` | Index level history (`lbx25`, or the index id) |
 
-Company `slug`s are URL-safe identifiers (e.g. `anthropic`), stable unless
-the company is renamed: then its former slug still resolves and the response
-carries the current `slug`. Every numeric field is `null` when LBX has no value —
-treat `null` as "unknown", not zero.
+**How a company is identified.** Every company response carries two
+identifiers:
+
+- `platformId`: the company's permanent id, a positive integer. It never
+  changes. Store this one, and ask by it with the `by-id` routes.
+- `slug`: a URL-safe name (e.g. `anthropic`). It follows the company's name,
+  so it changes when the company is renamed. The former slug still resolves
+  after a rename, and the response carries the current `slug`, but only until
+  another company takes that name.
+
+`platformId` is on the company detail, on each item of the catalog and of the
+bulk daily prices, and on the charts, funding and daily-price responses.
+
+Every numeric field is `null` when LBX has no value: treat `null` as
+"unknown", not zero.
 
 Daily prices are published per business day for a subset of the catalog and
 the set grows over time; a company without daily prices returns an empty

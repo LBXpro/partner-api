@@ -9,7 +9,7 @@ import {
   type CommandResult,
   type Table,
 } from "../output.ts";
-import { requireArg } from "./shared.ts";
+import { COMPANY_ID_OPTION, companyPath } from "./shared.ts";
 
 interface CompanyListItem {
   slug: string;
@@ -124,17 +124,18 @@ const list: Command = {
 const get: Command = {
   path: ["companies", "get"],
   summary: "Company detail with pricing and activity history",
-  usage: "lbx companies get <slug>",
-  async run({ client, args }): Promise<CommandResult> {
-    const slug = requireArg(args, 0, "slug", get.usage);
-    const data = await client.get<{ company?: Record<string, unknown> }>(
-      `/v1/partner/companies/${encodeURIComponent(slug)}`,
-    );
+  usage: "lbx companies get <slug> | --id <platformId>",
+  options: [COMPANY_ID_OPTION],
+  async run({ client, args, flags }): Promise<CommandResult> {
+    const path = companyPath(args, flags, get.usage);
+    const data = await client.get<{ company?: Record<string, unknown> }>(path);
     const company = (data.company ?? data) as Record<string, unknown>;
+    const asked = args[0] ?? "—";
     return {
       data,
       lines: [
-        `${company.name ?? slug}  (${company.slug ?? slug})`,
+        `${company.name ?? asked}  (${company.slug ?? asked})`,
+        `id           ${company.platformId ?? "—"}`,
         `industry     ${company.industry ?? "—"}`,
         `cohort       ${company.cohort ?? "—"}`,
         `in LBX25     ${company.inLBX25 ? "yes" : "no"}`,
@@ -166,15 +167,18 @@ interface ChartFundingPoint {
 const charts: Command = {
   path: ["companies", "charts"],
   summary: "24-month pricing series and the funding rounds in that window",
-  usage: "lbx companies charts <slug>",
-  options: [["--csv", "Exports the pricing series; `companies funding --csv` for rounds"]],
+  usage: "lbx companies charts <slug> | --id <platformId>",
+  options: [
+    COMPANY_ID_OPTION,
+    ["--csv", "Exports the pricing series; `companies funding --csv` for rounds"],
+  ],
   tabular: true,
-  async run({ client, args }): Promise<CommandResult<PricingPoint>> {
-    const slug = requireArg(args, 0, "slug", charts.usage);
+  async run({ client, args, flags }): Promise<CommandResult<PricingPoint>> {
+    const path = companyPath(args, flags, charts.usage);
     const data = await client.get<{
       pricingHistory?: PricingPoint[];
       fundingRounds?: ChartFundingPoint[];
-    }>(`/v1/partner/companies/${encodeURIComponent(slug)}/charts`);
+    }>(`${path}/charts`);
     const rounds: Table<ChartFundingPoint> = {
       title: "funding rounds",
       columns: [
@@ -224,13 +228,12 @@ interface FundingRound {
 const funding: Command = {
   path: ["companies", "funding"],
   summary: "All funding rounds for a company",
-  usage: "lbx companies funding <slug>",
+  usage: "lbx companies funding <slug> | --id <platformId>",
+  options: [COMPANY_ID_OPTION],
   tabular: true,
-  async run({ client, args }): Promise<CommandResult<FundingRound>> {
-    const slug = requireArg(args, 0, "slug", funding.usage);
-    const data = await client.get<{ rounds?: FundingRound[] }>(
-      `/v1/partner/companies/${encodeURIComponent(slug)}/funding`,
-    );
+  async run({ client, args, flags }): Promise<CommandResult<FundingRound>> {
+    const path = companyPath(args, flags, funding.usage);
+    const data = await client.get<{ rounds?: FundingRound[] }>(`${path}/funding`);
     return {
       data,
       table: {
@@ -284,15 +287,16 @@ export function requireDay(flags: Parameters<typeof getString>[0], name: string)
 const prices: Command = {
   path: ["companies", "prices"],
   summary: "Daily prices (institutional, retail, spread, type) for a company, oldest first",
-  usage: "lbx companies prices <slug> [--from <day>] [--to <day>] [--limit <n>]",
+  usage: "lbx companies prices <slug> | --id <platformId> [--from <day>] [--to <day>] [--limit <n>]",
   tabular: true,
   options: [
+    COMPANY_ID_OPTION,
     ["--from <YYYY-MM-DD>", "Inclusive start day (UTC)"],
     ["--to <YYYY-MM-DD>", "Inclusive end day (UTC)"],
     ["--limit <n>", "Most recent N days within the range, max 2000 (default 365)"],
   ],
   async run({ client, args, flags }): Promise<CommandResult<DailyPricePoint>> {
-    const slug = requireArg(args, 0, "slug", prices.usage);
+    const path = companyPath(args, flags, prices.usage);
     const from = requireDay(flags, "from");
     const to = requireDay(flags, "to");
     const limit = getInteger(flags, "limit");
@@ -300,14 +304,14 @@ const prices: Command = {
       throw new UsageError("--limit must be between 1 and 2000");
     }
     const data = await client.get<{ company?: string; slug?: string; points?: DailyPricePoint[] }>(
-      `/v1/partner/companies/${encodeURIComponent(slug)}/daily-prices`,
+      `${path}/daily-prices`,
       { from, to, limit },
     );
     const points = data.points ?? [];
     return {
       data,
       table: {
-        title: `${data.company ?? slug} — daily prices`,
+        title: `${data.company ?? data.slug ?? args[0] ?? "company"} — daily prices`,
         columns: [
           { header: "DATE", value: (row) => row.date },
           {
